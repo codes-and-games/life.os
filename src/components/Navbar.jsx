@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, Bell, Menu, Target, X } from 'lucide-react';
 import useStore from '../store/useStore';
-import { useState } from 'react';
+
 
 const Navbar = ({ setIsMobileMenuOpen }) => {
   const { user, sidebarCollapsed, goals } = useStore();
