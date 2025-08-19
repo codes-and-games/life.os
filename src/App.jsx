@@ -14,10 +14,13 @@ import { useState, useEffect } from 'react';
 const PageWrapper = ({ children }) => {
   const { sidebarCollapsed } = useStore();
   const [isMobile, setIsMobile] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
 
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 640);
+      const width = window.innerWidth;
+      setIsMobile(width < 640);
+      setIsTablet(width >= 640 && width < 1024);
     };
     
     checkMobile();
@@ -28,7 +31,7 @@ const PageWrapper = ({ children }) => {
   return (
     <motion.div
       animate={{ 
-        marginLeft: isMobile ? 0 : window.innerWidth < 1024 ? 0 : (sidebarCollapsed ? 80 : 280),
+        marginLeft: isMobile ? 0 : isTablet ? 0 : (sidebarCollapsed ? 80 : 280),
         marginTop: isMobile ? 0 : 80
       }}
       transition={{ duration: 0.3, ease: "easeInOut" }}

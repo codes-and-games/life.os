@@ -7,6 +7,20 @@ import { useState } from 'react';
 const Navbar = ({ setIsMobileMenuOpen }) => {
   const { user, sidebarCollapsed, goals } = useStore();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
+
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const width = window.innerWidth;
+      setIsMobile(width < 640);
+      setIsTablet(width >= 640 && width < 1024);
+    };
+    
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
 
   const today = new Date();
   const formattedDate = today.toLocaleDateString('en-US', {
@@ -24,17 +38,17 @@ const Navbar = ({ setIsMobileMenuOpen }) => {
   return (
     <motion.header
       animate={{
-        marginLeft: window.innerWidth >= 1024 ? (sidebarCollapsed ? 80 : 280) : 0
+        marginLeft: isMobile ? 0 : isTablet ? 0 : (sidebarCollapsed ? 80 : 280)
       }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
-      className="topbar hidden sm:flex fixed top-0 left-0 right-0 h-16 bg-dark-900/30 backdrop-blur-xl border-b border-dark-700/50 z-40 w-auto"
+      className="topbar fixed top-0 left-0 right-0 h-16 bg-dark-900/80 backdrop-blur-xl border-b border-dark-700/50 z-40 hidden sm:flex"
     >
       <div className="flex items-center justify-between h-full px-4 sm:px-6 md:px-8 w-full">
         <div className="flex items-center">
-          {/* Hamburger menu for tablet (hidden on lg+) */}
+          {/* Hamburger menu for tablet */}
           <button
             onClick={() => setIsMobileMenuOpen(true)}
-            className="p-2 mr-2 rounded-lg hover:bg-dark-800/50 transition-colors lg:hidden"
+            className="p-2 mr-2 rounded-lg hover:bg-dark-800/50 transition-colors lg:hidden sm:block"
           >
             <Menu className="w-6 h-6 text-dark-400" />
           </button>

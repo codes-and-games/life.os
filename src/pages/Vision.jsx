@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Eye, Target, Calendar, TrendingUp, Star, Trash2, Edit3, Plus, Minus } from 'lucide-react';
+import { Eye, Target, Calendar, TrendingUp, Star, Trash2, Edit3, Plus, Minus, Check, X } from 'lucide-react';
 import AnimatedCard from '../components/AnimatedCard';
 import EditableText from '../components/EditableText';
 import ProgressBar from '../components/ProgressBar';
@@ -15,10 +15,18 @@ const colorMap = {
 };
 
 const Vision = () => {
-  const { visions, updateVision, deleteVision } = useStore();
+  const { visions, updateVision, deleteVision, addVision } = useStore();
   const [editingProgress, setEditingProgress] = useState(null);
   const [editingMilestones, setEditingMilestones] = useState(null);
   const [newMilestone, setNewMilestone] = useState('');
+  const [showNewVisionForm, setShowNewVisionForm] = useState(false);
+  const [newVision, setNewVision] = useState({
+    title: '',
+    description: '',
+    category: 'Career',
+    targetDate: '',
+    progress: 0
+  });
 
   // Show message if no visions
   if (!visions || visions.length === 0) {
@@ -98,6 +106,128 @@ const Vision = () => {
         </p>
       </motion.div>
 
+      {/* Add New Vision Button */}
+      <div className="flex justify-end mb-6">
+        <button
+          onClick={() => setShowNewVisionForm(true)}
+          className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 rounded-xl text-white font-medium transition-all duration-300 shadow-lg hover:shadow-xl"
+        >
+          <Plus className="w-5 h-5" />
+          <span>Add Vision</span>
+        </button>
+      </div>
+
+      {/* New Vision Form */}
+      {showNewVisionForm && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <AnimatedCard>
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-bold text-white">Create New Vision</h3>
+              <button
+                onClick={() => setShowNewVisionForm(false)}
+                className="p-2 rounded-lg hover:bg-dark-700/50 transition-colors"
+              >
+                <X className="w-5 h-5 text-dark-400" />
+              </button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-dark-300 mb-2">Title</label>
+                <input
+                  type="text"
+                  value={newVision.title}
+                  onChange={(e) => setNewVision(prev => ({ ...prev, title: e.target.value }))}
+                  className="w-full px-4 py-3 bg-dark-700/50 border border-dark-600/30 rounded-xl text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-purple-500/30"
+                  placeholder="Enter your vision title..."
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-dark-300 mb-2">Category</label>
+                <select
+                  value={newVision.category}
+                  onChange={(e) => setNewVision(prev => ({ ...prev, category: e.target.value }))}
+                  className="w-full px-4 py-3 bg-dark-700/50 border border-dark-600/30 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500/30"
+                >
+                  <option value="Career">Career</option>
+                  <option value="Finance">Finance</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Health">Health</option>
+                  <option value="Education">Education</option>
+                </select>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-dark-300 mb-2">Target Date</label>
+                <input
+                  type="date"
+                  value={newVision.targetDate}
+                  onChange={(e) => setNewVision(prev => ({ ...prev, targetDate: e.target.value }))}
+                  className="w-full px-4 py-3 bg-dark-700/50 border border-dark-600/30 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500/30"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-dark-300 mb-2">Initial Progress (%)</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={newVision.progress}
+                  onChange={(e) => setNewVision(prev => ({ ...prev, progress: parseInt(e.target.value) || 0 }))}
+                  className="w-full px-4 py-3 bg-dark-700/50 border border-dark-600/30 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500/30"
+                />
+              </div>
+              
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-dark-300 mb-2">Description</label>
+                <textarea
+                  value={newVision.description}
+                  onChange={(e) => setNewVision(prev => ({ ...prev, description: e.target.value }))}
+                  className="w-full h-24 px-4 py-3 bg-dark-700/50 border border-dark-600/30 rounded-xl text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-purple-500/30 resize-none"
+                  placeholder="Describe your vision in detail..."
+                />
+              </div>
+            </div>
+            
+            <div className="flex items-center justify-end space-x-4 mt-6">
+              <button
+                onClick={() => setShowNewVisionForm(false)}
+                className="px-6 py-3 text-dark-300 hover:text-white transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (newVision.title.trim() && newVision.description.trim()) {
+                    addVision({
+                      ...newVision,
+                      milestones: []
+                    });
+                    setNewVision({
+                      title: '',
+                      description: '',
+                      category: 'Career',
+                      targetDate: '',
+                      progress: 0
+                    });
+                    setShowNewVisionForm(false);
+                  }
+                }}
+                className="px-8 py-3 bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 rounded-xl text-white font-medium transition-all duration-300 shadow-lg"
+              >
+                Create Vision
+              </button>
+            </div>
+          </AnimatedCard>
+        </motion.div>
+      )}
+
       {/* Vision Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <AnimatedCard delay={0.1}>
@@ -153,6 +283,16 @@ const Vision = () => {
                   <div className="flex items-center space-x-2 text-dark-400 text-sm">
                     <Calendar className="w-4 h-4" />
                     <span>Target: {formatDate(vision.targetDate)}</span>
+                    <button
+                      onClick={() => {
+                        if (confirm('Are you sure you want to delete this vision?')) {
+                          deleteVision(vision.id);
+                        }
+                      }}
+                      className="ml-2 p-1 rounded-md hover:bg-red-500/20 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4 text-red-400 hover:text-red-300" />
+                    </button>
                   </div>
                 </div>
 
@@ -196,6 +336,12 @@ const Vision = () => {
                           autoFocus
                         />
                         <span className="text-white">%</span>
+                        <button
+                          onClick={() => setEditingProgress(null)}
+                          className="p-1 rounded-md hover:bg-emerald-500/20 transition-colors"
+                        >
+                          <Check className="w-3 h-3 text-emerald-400" />
+                        </button>
                       </div>
                     ) : (
                       <button
@@ -225,19 +371,11 @@ const Vision = () => {
                     <div className="flex space-x-2">
                       <button
                         onClick={() => setEditingMilestones(editingMilestones === vision.id ? null : vision.id)}
-                        className="p-1 rounded-md hover:bg-dark-700/50 transition-colors"
+                        className={`p-1 rounded-md hover:bg-dark-700/50 transition-colors ${
+                          editingMilestones === vision.id ? 'text-blue-300' : 'text-blue-400'
+                        }`}
                       >
                         <Edit3 className="w-3 h-3 text-blue-400" />
-                      </button>
-                      <button
-                        onClick={() => {
-                          if (confirm('Are you sure you want to delete this vision?')) {
-                            deleteVision(vision.id);
-                          }
-                        }}
-                        className="p-1 rounded-md hover:bg-dark-700/50 transition-colors"
-                      >
-                        <Trash2 className="w-3 h-3 text-red-400" />
                       </button>
                     </div>
                   </div>
@@ -263,16 +401,16 @@ const Vision = () => {
                                   );
                                   updateVision(vision.id, { milestones: updatedMilestones });
                                 }}
-                                className="p-1 rounded-md hover:bg-dark-700/50"
+                                className="p-1 rounded-md hover:bg-emerald-500/20 transition-colors"
                               >
-                                <Target className="w-3 h-3 text-blue-400" />
+                                <Check className="w-3 h-3 text-emerald-400" />
                               </button>
                               <button
                                 onClick={() => {
                                   const updatedMilestones = vision.milestones.filter((_, i) => i !== index);
                                   updateVision(vision.id, { milestones: updatedMilestones });
                                 }}
-                                className="p-1 rounded-md hover:bg-dark-700/50"
+                                className="p-1 rounded-md hover:bg-red-500/20 transition-colors"
                               >
                                 <Minus className="w-3 h-3 text-red-400" />
                               </button>

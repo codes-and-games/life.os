@@ -10,6 +10,13 @@ const useStore = create(
       
       // Visions
       visions: mockData.visions,
+      addVision: (vision) =>
+        set((state) => ({
+          visions: [
+            ...state.visions,
+            { ...vision, id: Date.now(), milestones: vision.milestones || [] },
+          ],
+        })),
       updateVision: (id, updates) =>
         set((state) => ({
           visions: state.visions.map((vision) =>

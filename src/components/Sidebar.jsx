@@ -55,9 +55,9 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
 
   return (
     <>
-      {/* Hamburger menu button for mobile/tablet */}
+      {/* Hamburger menu button for mobile only */}
       <button
-        className="fixed top-4 left-4 z-50 lg:hidden bg-dark-900/80 p-2 rounded-lg border border-dark-700/30"
+        className="fixed top-4 left-4 z-50 sm:hidden bg-dark-900/80 p-2 rounded-lg border border-dark-700/30"
         onClick={() => setMobileMenuOpen(true)}
         aria-label="Open sidebar"
         style={{ display: mobileMenuOpen ? 'none' : 'block' }}
@@ -76,13 +76,13 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
       <motion.aside
         initial={{ x: -280 }}
         animate={{
-          x: mobileMenuOpen ? 0 : (window.innerWidth < 1024 && window.innerWidth >= 640 ? -280 : window.innerWidth < 640 ? -280 : 0),
+          x: mobileMenuOpen ? 0 : (window.innerWidth < 1024 ? -280 : 0),
           width: sidebarCollapsed && !mobileMenuOpen ? 80 : 280
         }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
         className={`
           fixed left-0 top-0 h-full bg-dark-900/50 backdrop-blur-xl border-r border-dark-700/50 z-50
-          ${mobileMenuOpen ? 'block' : 'hidden sm:block lg:block'}
+          ${mobileMenuOpen ? 'block' : 'hidden lg:block'}
           ${mobileMenuOpen ? 'w-72' : sidebarCollapsed ? 'w-20' : 'w-72'}
         `}
         style={{
