@@ -35,18 +35,14 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
 
   // Hide topbar on mobile: add a class to body
   useEffect(() => {
-    if (window.innerWidth < 1024) {
-      document.body.classList.add('hide-topbar');
-    } else {
-      document.body.classList.remove('hide-topbar');
-    }
     const handleResize = () => {
-      if (window.innerWidth < 1024) {
+      if (window.innerWidth < 640) {
         document.body.classList.add('hide-topbar');
       } else {
         document.body.classList.remove('hide-topbar');
       }
     };
+    handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
@@ -80,13 +76,13 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
       <motion.aside
         initial={{ x: -280 }}
         animate={{
-          x: mobileMenuOpen ? 0 : (window.innerWidth < 1024 ? -280 : 0),
+          x: mobileMenuOpen ? 0 : (window.innerWidth < 1024 && window.innerWidth >= 640 ? -280 : window.innerWidth < 640 ? -280 : 0),
           width: sidebarCollapsed && !mobileMenuOpen ? 80 : 280
         }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
         className={`
           fixed left-0 top-0 h-full bg-dark-900/50 backdrop-blur-xl border-r border-dark-700/50 z-50
-          ${mobileMenuOpen ? 'block' : 'hidden lg:block'}
+          ${mobileMenuOpen ? 'block' : 'hidden sm:block lg:block'}
           ${mobileMenuOpen ? 'w-72' : sidebarCollapsed ? 'w-20' : 'w-72'}
         `}
         style={{
@@ -191,7 +187,7 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
       </motion.aside>
       {/* Hide topbar on mobile/tablet using CSS */}
       <style>{`
-        @media (max-width: 1023px) {
+        @media (max-width: 639px) {
           .topbar, header.topbar {
             display: none !important;
           }

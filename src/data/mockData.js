@@ -15,7 +15,13 @@ export const mockData = {
       progress: 25,
       category: "Brain",
       targetDate: "2035-12-31",
-      pillar: "Brain (Academics & Career)"
+      pillar: "Brain (Academics & Career)",
+      milestones: [
+        { text: "Complete quantum computing fundamentals", completed: true },
+        { text: "Publish first research paper", completed: false },
+        { text: "Join research lab", completed: false },
+        { text: "Present at international conference", completed: false }
+      ]
     },
     {
       id: 2,
@@ -24,7 +30,13 @@ export const mockData = {
       progress: 35,
       category: "Voice",
       targetDate: "2030-06-30",
-      pillar: "Voice (Debate & Geopolitics)"
+      pillar: "Voice (Debate & Geopolitics)",
+      milestones: [
+        { text: "Win regional debate championship", completed: true },
+        { text: "Participate in 5 MUN conferences", completed: false },
+        { text: "Build geopolitical analysis blog", completed: false },
+        { text: "Establish expert network", completed: false }
+      ]
     },
     {
       id: 3,
@@ -33,7 +45,13 @@ export const mockData = {
       progress: 60,
       category: "Body",
       targetDate: "2024-12-31",
-      pillar: "Body (Health & Sports)"
+      pillar: "Body (Health & Sports)",
+      milestones: [
+        { text: "Break 12-second barrier", completed: true },
+        { text: "Achieve consistent sub-11.5s times", completed: true },
+        { text: "Run sub-11 seconds", completed: false },
+        { text: "Maintain peak fitness year-round", completed: false }
+      ]
     },
     {
       id: 4,
@@ -42,7 +60,13 @@ export const mockData = {
       progress: 40,
       category: "Soul",
       targetDate: "2040-12-31",
-      pillar: "Soul (Passion & Exploration)"
+      pillar: "Soul (Passion & Exploration)",
+      milestones: [
+        { text: "Complete first major project", completed: true },
+        { text: "Master 3 diverse skill areas", completed: false },
+        { text: "Create educational content", completed: false },
+        { text: "Achieve work-life integration", completed: false }
+      ]
     },
   ],
 

@@ -16,6 +16,10 @@ const useStore = create(
             vision.id === id ? { ...vision, ...updates } : vision
           ),
         })),
+      deleteVision: (id) =>
+        set((state) => ({
+          visions: state.visions.filter((vision) => vision.id !== id),
+        })),
       
       // Journal entries
       journalEntries: mockData.journalEntries,

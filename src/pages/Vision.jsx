@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
-import { Eye, Target, Calendar, TrendingUp, Star } from 'lucide-react';
+import { Eye, Target, Calendar, TrendingUp, Star, Trash2, Edit3, Plus, Minus } from 'lucide-react';
 import AnimatedCard from '../components/AnimatedCard';
 import EditableText from '../components/EditableText';
 import ProgressBar from '../components/ProgressBar';
 import useStore from '../store/useStore';
+import { useState } from 'react';
 
 // Tailwind color mapping for dynamic classes
 const colorMap = {
@@ -14,7 +15,10 @@ const colorMap = {
 };
 
 const Vision = () => {
-  const { visions, updateVision } = useStore();
+  const { visions, updateVision, deleteVision } = useStore();
+  const [editingProgress, setEditingProgress] = useState(null);
+  const [editingMilestones, setEditingMilestones] = useState(null);
+  const [newMilestone, setNewMilestone] = useState('');
 
   // Show message if no visions
   if (!visions || visions.length === 0) {
@@ -174,6 +178,36 @@ const Vision = () => {
                     color={progressColor}
                     className="mb-4"
                   />
+                  
+                  {/* Editable Progress */}
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-dark-400">Progress</span>
+                    {editingProgress === vision.id ? (
+                      <div className="flex items-center space-x-2">
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          value={vision.progress}
+                          onChange={(e) => updateVision(vision.id, { progress: parseInt(e.target.value) || 0 })}
+                          className="w-16 px-2 py-1 bg-dark-700/50 border border-blue-500/50 rounded text-white text-sm"
+                          onBlur={() => setEditingProgress(null)}
+                          onKeyDown={(e) => e.key === 'Enter' && setEditingProgress(null)}
+                          autoFocus
+                        />
+                        <span className="text-white">%</span>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setEditingProgress(vision.id)}
+                        className="flex items-center space-x-1 text-white font-medium hover:text-blue-300 transition-colors"
+                      >
+                        <span>{vision.progress}%</span>
+                        <Edit3 className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                  
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-dark-400">Time remaining</span>
                     <span className="text-white font-medium">
@@ -184,32 +218,105 @@ const Vision = () => {
                   </div>
                 </div>
 
-                {/* Milestones */}
+                {/* Editable Milestones */}
                 <div className="mt-6 pt-4 border-t border-dark-700/30">
-                  <h4 className="text-sm font-medium text-dark-300 mb-3">Key Milestones</h4>
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="text-sm font-medium text-dark-300">Milestones</h4>
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => setEditingMilestones(editingMilestones === vision.id ? null : vision.id)}
+                        className="p-1 rounded-md hover:bg-dark-700/50 transition-colors"
+                      >
+                        <Edit3 className="w-3 h-3 text-blue-400" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (confirm('Are you sure you want to delete this vision?')) {
+                            deleteVision(vision.id);
+                          }
+                        }}
+                        className="p-1 rounded-md hover:bg-dark-700/50 transition-colors"
+                      >
+                        <Trash2 className="w-3 h-3 text-red-400" />
+                      </button>
+                    </div>
+                  </div>
+                  
                   <div className="space-y-2">
-                    {vision.progress >= 25 && (
-                      <div className="flex items-center space-x-2 text-sm">
-                        <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
-                        <span className="text-dark-300">Foundation established</span>
-                      </div>
+                    {vision.milestones && vision.milestones.length > 0 ? (
+                      vision.milestones.map((milestone, index) => (
+                        <div key={index} className="flex items-center justify-between text-sm group">
+                          <div className="flex items-center space-x-2">
+                            <div className={`w-2 h-2 rounded-full ${
+                              milestone.completed ? 'bg-emerald-400' : 'bg-dark-500'
+                            }`}></div>
+                            <span className={milestone.completed ? 'text-emerald-300' : 'text-dark-300'}>
+                              {milestone.text}
+                            </span>
+                          </div>
+                          {editingMilestones === vision.id && (
+                            <div className="flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <button
+                                onClick={() => {
+                                  const updatedMilestones = vision.milestones.map((m, i) =>
+                                    i === index ? { ...m, completed: !m.completed } : m
+                                  );
+                                  updateVision(vision.id, { milestones: updatedMilestones });
+                                }}
+                                className="p-1 rounded-md hover:bg-dark-700/50"
+                              >
+                                <Target className="w-3 h-3 text-blue-400" />
+                              </button>
+                              <button
+                                onClick={() => {
+                                  const updatedMilestones = vision.milestones.filter((_, i) => i !== index);
+                                  updateVision(vision.id, { milestones: updatedMilestones });
+                                }}
+                                className="p-1 rounded-md hover:bg-dark-700/50"
+                              >
+                                <Minus className="w-3 h-3 text-red-400" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-sm text-dark-500">No milestones yet</div>
                     )}
-                    {vision.progress >= 50 && (
-                      <div className="flex items-center space-x-2 text-sm">
-                        <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                        <span className="text-dark-300">Halfway milestone reached</span>
-                      </div>
-                    )}
-                    {vision.progress >= 75 && (
-                      <div className="flex items-center space-x-2 text-sm">
-                        <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
-                        <span className="text-dark-300">Final stretch activated</span>
-                      </div>
-                    )}
-                    {vision.progress < 100 && (
-                      <div className="flex items-center space-x-2 text-sm">
-                        <div className="w-2 h-2 bg-dark-500 rounded-full"></div>
-                        <span className="text-dark-500">Vision completion pending</span>
+                    
+                    {/* Add new milestone */}
+                    {editingMilestones === vision.id && (
+                      <div className="flex items-center space-x-2 mt-2">
+                        <input
+                          type="text"
+                          value={newMilestone}
+                          onChange={(e) => setNewMilestone(e.target.value)}
+                          placeholder="Add new milestone..."
+                          className="flex-1 px-2 py-1 bg-dark-700/50 border border-dark-600/30 rounded text-white text-sm placeholder-dark-400"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && newMilestone.trim()) {
+                              const currentMilestones = vision.milestones || [];
+                              updateVision(vision.id, {
+                                milestones: [...currentMilestones, { text: newMilestone.trim(), completed: false }]
+                              });
+                              setNewMilestone('');
+                            }
+                          }}
+                        />
+                        <button
+                          onClick={() => {
+                            if (newMilestone.trim()) {
+                              const currentMilestones = vision.milestones || [];
+                              updateVision(vision.id, {
+                                milestones: [...currentMilestones, { text: newMilestone.trim(), completed: false }]
+                              });
+                              setNewMilestone('');
+                            }
+                          }}
+                          className="p-1 rounded-md hover:bg-dark-700/50"
+                        >
+                          <Plus className="w-3 h-3 text-emerald-400" />
+                        </button>
                       </div>
                     )}
                   </div>

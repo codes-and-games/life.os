@@ -24,17 +24,17 @@ const Navbar = ({ setIsMobileMenuOpen }) => {
   return (
     <motion.header
       animate={{
-        marginLeft: sidebarCollapsed ? 80 : 280
+        marginLeft: window.innerWidth >= 1024 ? (sidebarCollapsed ? 80 : 280) : 0
       }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
-      className="topbar hidden md:flex fixed top-0 left-0 right-0 h-16 bg-dark-900/30 backdrop-blur-xl border-b border-dark-700/50 z-40 w-auto"
+      className="topbar hidden sm:flex fixed top-0 left-0 right-0 h-16 bg-dark-900/30 backdrop-blur-xl border-b border-dark-700/50 z-40 w-auto"
     >
       <div className="flex items-center justify-between h-full px-4 sm:px-6 md:px-8 w-full">
         <div className="flex items-center">
-          {/* Hamburger menu for mobile/tablet (hidden on md+) */}
+          {/* Hamburger menu for tablet (hidden on lg+) */}
           <button
             onClick={() => setIsMobileMenuOpen(true)}
-            className="p-2 mr-2 rounded-lg hover:bg-dark-800/50 transition-colors md:hidden"
+            className="p-2 mr-2 rounded-lg hover:bg-dark-800/50 transition-colors lg:hidden"
           >
             <Menu className="w-6 h-6 text-dark-400" />
           </button>

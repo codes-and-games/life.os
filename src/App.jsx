@@ -17,7 +17,7 @@ const PageWrapper = ({ children }) => {
 
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
+      setIsMobile(window.innerWidth < 640);
     };
     
     checkMobile();
@@ -28,9 +28,8 @@ const PageWrapper = ({ children }) => {
   return (
     <motion.div
       animate={{ 
-        marginLeft: isMobile ? 0 : (sidebarCollapsed ? 80 : 280),
-
-        marginTop: isMobile ? 64 : 80
+        marginLeft: isMobile ? 0 : window.innerWidth < 1024 ? 0 : (sidebarCollapsed ? 80 : 280),
+        marginTop: isMobile ? 0 : 80
       }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
       className="min-h-screen p-4 sm:p-6 md:p-8"

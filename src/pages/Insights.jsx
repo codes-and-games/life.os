@@ -5,7 +5,7 @@ import AnimatedCard from '../components/AnimatedCard';
 import useStore from '../store/useStore';
 
 const Insights = () => {
-  const { analytics, user, goals } = useStore();
+  const { analytics, user, goals, timeLogs, journalEntries } = useStore();
 
   const completionData = [
     { name: 'Today', completed: goals.today.filter(g => g.completed).length, total: goals.today.length },
@@ -13,11 +13,51 @@ const Insights = () => {
     { name: 'Monthly', completed: goals.monthly.filter(g => g.completed).length, total: goals.monthly.length },
   ];
 
+  // Calculate time log insights
+  const timeLogInsights = timeLogs.reduce((acc, log) => {
+    if (!acc[log.pillar]) {
+      acc[log.pillar] = { totalTime: 0, activities: 0 };
+    }
+    acc[log.pillar].totalTime += log.duration;
+    acc[log.pillar].activities += 1;
+    return acc;
+  }, {});
+
+  // Calculate productivity metrics
+  const totalGoalsCompleted = Object.values(goals).flat().filter(g => g.completed).length;
+  const totalTimeLogged = timeLogs.reduce((sum, log) => sum + log.duration, 0);
+  const journalEntriesThisWeek = journalEntries.filter(entry => {
+    const entryDate = new Date(entry.date);
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    return entryDate >= weekAgo;
+  }).length;
+
+  // Most productive pillar
+  const mostProductivePillar = Object.entries(timeLogInsights)
+    .sort((a, b) => b[1].totalTime - a[1].totalTime)[0]?.[0] || 'N/A';
+
   const categoryDistribution = [
-    { name: 'Health', value: 28, color: '#10b981' },
-    { name: 'Debate', value: 32, color: '#3b82f6' },
-    { name: 'Academics', value: 25, color: '#8b5cf6' },
-    { name: 'Passions', value: 15, color: '#f59e0b' },
+    { 
+      name: 'Brain', 
+      value: timeLogInsights.Brain ? Math.round((timeLogInsights.Brain.totalTime / totalTimeLogged) * 100) : 0, 
+      color: '#3b82f6' 
+    },
+    { 
+      name: 'Voice', 
+      value: timeLogInsights.Voice ? Math.round((timeLogInsights.Voice.totalTime / totalTimeLogged) * 100) : 0, 
+      color: '#8b5cf6' 
+    },
+    { 
+      name: 'Body', 
+      value: timeLogInsights.Body ? Math.round((timeLogInsights.Body.totalTime / totalTimeLogged) * 100) : 0, 
+      color: '#10b981' 
+    },
+    { 
+      name: 'Soul', 
+      value: timeLogInsights.Soul ? Math.round((timeLogInsights.Soul.totalTime / totalTimeLogged) * 100) : 0, 
+      color: '#f59e0b' 
+    },
   ];
 
   // Helper function to get the appropriate background color class
@@ -45,30 +85,30 @@ const Insights = () => {
   const insights = [
     {
       icon: TrendingUp,
-      title: 'Weekly Performance',
-      description: 'Your debate performance improved by 15% this week',
-      trend: '+15%',
+      title: 'Total Time Logged',
+      description: `${Math.floor(totalTimeLogged / 60)}h ${totalTimeLogged % 60}m tracked this period`,
+      trend: `${timeLogs.length} activities`,
       color: 'blue',
     },
     {
       icon: Award,
-      title: 'Streak Achievement',
-      description: `You've maintained consistency for ${user.currentStreak} days straight`,
-      trend: 'New Record',
+      title: 'Goals Completed',
+      description: `${totalGoalsCompleted} goals accomplished across all timeframes`,
+      trend: `${user.currentStreak} day streak`,
       color: 'emerald',
     },
     {
       icon: Target,
-      title: 'Goal Completion',
-      description: 'Monthly goals are 68% complete, ahead of schedule',
-      trend: '+8%',
+      title: 'Most Productive Area',
+      description: `${mostProductivePillar} pillar shows highest activity`,
+      trend: timeLogInsights[mostProductivePillar] ? `${Math.floor(timeLogInsights[mostProductivePillar].totalTime / 60)}h logged` : '0h',
       color: 'purple',
     },
     {
       icon: Brain,
-      title: 'Focus Areas',
-      description: 'Academic performance shows the most improvement',
-      trend: '+22%',
+      title: 'Journal Consistency',
+      description: `${journalEntriesThisWeek} entries written this week`,
+      trend: `${journalEntries.length} total entries`,
       color: 'orange',
     },
   ];
@@ -271,11 +311,36 @@ const Insights = () => {
                     style={{ backgroundColor: category.color }}
                   />
                   <span className="font-medium text-white">{category.name}</span>
+                  <span className="text-xs text-dark-400">
+                    ({timeLogInsights[category.name]?.activities || 0} activities)
+                  </span>
                 </div>
                 <span className="text-dark-300 font-semibold text-sm md:text-base">{category.value}%</span>
               </motion.div>
             ))}
           </div>
+        </div>
+      </AnimatedCard>
+
+      {/* Productivity Metrics */}
+      <AnimatedCard delay={0.9}>
+        <h3 className="text-lg md:text-xl font-bold text-white mb-4 md:mb-6 flex items-center">
+          <Target className="w-5 h-5 md:w-6 md:h-6 text-emerald-400 mr-2 md:mr-3" />
+          Productivity Metrics
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {Object.entries(timeLogInsights).map(([pillar, data]) => (
+            <div key={pillar} className="text-center p-4 bg-dark-700/30 rounded-xl">
+              <h4 className="text-lg font-semibold text-white mb-2">{pillar}</h4>
+              <p className="text-2xl font-bold text-blue-400 mb-1">
+                {Math.floor(data.totalTime / 60)}h {data.totalTime % 60}m
+              </p>
+              <p className="text-sm text-dark-400">{data.activities} activities</p>
+              <p className="text-xs text-dark-500 mt-1">
+                Avg: {Math.round(data.totalTime / data.activities)}min/activity
+              </p>
+            </div>
+          ))}
         </div>
       </AnimatedCard>
     </div>
