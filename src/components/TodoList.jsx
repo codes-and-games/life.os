@@ -4,7 +4,7 @@ import { Plus, Check, X, Calendar, Edit, ChevronDown, ChevronUp, List } from 'lu
 import useStore from '../store/useStore';
 
 const TodoList = ({ period, title }) => {
-  const { goals, addGoal, toggleGoal, deleteGoal, updateGoal, checkStreakUpdate, addSubgoal, toggleSubgoal, deleteSubgoal } = useStore();
+  const { goals, addGoal, toggleGoal, deleteGoal, updateGoal, checkStreakUpdate } = useStore();
   const [newGoal, setNewGoal] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [editingGoalId, setEditingGoalId] = useState(null);
@@ -37,12 +37,12 @@ const TodoList = ({ period, title }) => {
   };
 
   const handleToggleGoal = (goalId) => {
-  toggleGoal(period, goalId);
-  // Check for streak update when toggling today's goals
-  if (period === 'today') {
-    setTimeout(() => checkStreakUpdate(), 100);
-  }
-};
+    toggleGoal(period, goalId);
+    // Check for streak update when toggling today's goals
+    if (period === 'today') {
+      setTimeout(() => checkStreakUpdate(), 100);
+    }
+  };
 
   const addSubgoalLocal = (goalId, subgoalText) => {
     const goal = periodGoals.find(g => g.id === goalId);
@@ -175,157 +175,126 @@ const TodoList = ({ period, title }) => {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: index * 0.1 }}
-            className={`group rounded-lg border transition-all ${
+            className={`group rounded-lg border transition-all p-4 ${
               goal.completed
                 ? 'bg-emerald-500/10 border-emerald-500/30'
                 : 'bg-dark-700/30 border-dark-600/30 hover:border-dark-500/50'
             }`}
           >
-            <div className="flex-1">
-              <div className="flex items-start space-x-3">
-                <button
-                  onClick={() => handleToggleGoal(goal.id)}
-                  className={`flex-shrink-0 w-5 h-5 md:w-6 md:h-6 rounded-full border-2 transition-colors mt-0.5 ${
-                    goal.completed
-                      ? 'bg-emerald-500 border-emerald-500'
-                      : 'border-dark-500 hover:border-emerald-500'
-                  }`}
-                >
-                  {goal.completed && <Check className="w-3 h-3 md:w-4 md:h-4 text-white m-auto" />}
-                </button>
+            <div className="flex items-start space-x-3">
+              <button
+                onClick={() => handleToggleGoal(goal.id)}
+                className={`flex-shrink-0 w-5 h-5 md:w-6 md:h-6 rounded-full border-2 transition-colors mt-0.5 ${
+                  goal.completed
+                    ? 'bg-emerald-500 border-emerald-500'
+                    : 'border-dark-500 hover:border-emerald-500'
+                }`}
+              >
+                {goal.completed && <Check className="w-3 h-3 md:w-4 md:h-4 text-white m-auto" />}
+              </button>
+              
+              <div className="flex-1">
+                {editingGoalId === goal.id ? (
+                  <input
+                    type="text"
+                    value={editingGoalText}
+                    onChange={(e) => setEditingGoalText(e.target.value)}
+                    onBlur={() => handleSaveEdit(goal.id)}
+                    onKeyDown={(e) => handleEditKeyDown(e, goal.id)}
+                    className="w-full bg-dark-700/50 border border-blue-500/50 rounded px-2 py-1 text-white text-sm md:text-base"
+                    autoFocus
+                  />
+                ) : (
+                  <p 
+                    onClick={() => handleEditGoal(goal.id, goal.text)}
+                    className={`font-medium cursor-pointer hover:text-blue-300 transition-colors text-sm md:text-base ${
+                      goal.completed ? 'text-dark-400 line-through' : 'text-white'
+                    }`}
+                  >
+                    {goal.text}
+                  </p>
+                )}
                 
-                <div className="flex-1">
-                  {editingGoal === goal.id ? (
+                {/* Subgoals */}
+                {goal.subgoals && goal.subgoals.length > 0 && (
+                  <div className="mt-2 ml-4 space-y-1">
+                    {goal.subgoals.map(subgoal => (
+                      <div key={subgoal.id} className="flex items-center space-x-2 group/subgoal">
+                        <button
+                          onClick={() => toggleSubgoalLocal(goal.id, subgoal.id)}
+                          className={`w-3 h-3 rounded-full border transition-colors ${
+                            subgoal.completed
+                              ? 'bg-blue-400 border-blue-400'
+                              : 'border-dark-500 hover:border-blue-400'
+                          }`}
+                        />
+                        <span className={`text-xs md:text-sm flex-1 ${
+                          subgoal.completed ? 'text-dark-400 line-through' : 'text-dark-300'
+                        }`}>
+                          {subgoal.text}
+                        </span>
+                        <button
+                          onClick={() => {
+                            const updatedSubgoals = goal.subgoals.filter(sg => sg.id !== subgoal.id);
+                            updateGoal(period, goal.id, { subgoals: updatedSubgoals });
+                          }}
+                          className="p-1 text-red-400 hover:bg-red-400/20 rounded-md transition-colors opacity-0 group-hover/subgoal:opacity-100"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                
+                {/* Add Subgoal */}
+                {addingSubgoalId === goal.id ? (
+                  <div className="flex items-center space-x-2 mt-2">
                     <input
                       type="text"
-                      defaultValue={goal.text}
-                      onBlur={(e) => {
-                        updateGoal(period, goal.id, { text: e.target.value });
-                        setEditingGoal(null);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          updateGoal(period, goal.id, { text: e.target.value });
-                          setEditingGoal(null);
-                        }
-                      }}
-                      className="w-full bg-dark-700/50 border border-blue-500/50 rounded px-2 py-1 text-white text-sm md:text-base"
+                      value={newSubgoal}
+                      onChange={(e) => setNewSubgoal(e.target.value)}
+                      onKeyDown={(e) => handleSubgoalKeyDown(e, goal.id)}
+                      placeholder="Add a subgoal..."
+                      className="flex-1 bg-transparent text-sm text-white placeholder-dark-400 focus:outline-none border-b border-dark-600 py-1"
                       autoFocus
                     />
-                  ) : (
-                    <p 
-                      onClick={() => setEditingGoal(goal.id)}
-                      className={`font-medium cursor-pointer hover:text-blue-300 transition-colors text-sm md:text-base ${
-                        goal.completed ? 'text-dark-400 line-through' : 'text-white'
-                      }`}
-                    >
-                      {goal.text}
-                    </p>
-                  )}
-                  
-                  {/* Subgoals */}
-                  {goal.subgoals && goal.subgoals.length > 0 && (
-                    <div className="mt-2 ml-4 space-y-1">
-                      {goal.subgoals.map(subgoal => (
-                        <div key={subgoal.id} className="flex items-center space-x-2">
-                          <button
-                            onClick={() => toggleSubgoalLocal(goal.id, subgoal.id)}
-                            className={`w-3 h-3 rounded-full border transition-colors ${
-                              subgoal.completed
-                                ? 'bg-blue-400 border-blue-400'
-                                : 'border-dark-500 hover:border-blue-400'
-                            }`}
-                          />
-                          <span className={`text-xs md:text-sm ${
-                            subgoal.completed ? 'text-dark-400 line-through' : 'text-dark-300'
-                          }`}>
-                            {subgoal.text}
-                          </span>
-                        </div>
-                      ))}
+                    <div className="flex space-x-1">
+                      <button
+                        onClick={() => handleAddSubgoal(goal.id)}
+                        className="p-1 text-emerald-400 hover:bg-emerald-400/20 rounded-md transition-colors"
+                      >
+                        <Check className="w-3 h-3" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          setNewSubgoal('');
+                          setAddingSubgoalId(null);
+                        }}
+                        className="p-1 text-red-400 hover:bg-red-400/20 rounded-md transition-colors"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
                     </div>
-                  )}
-                  
-                  {/* Add Subgoal */}
-                  <button
-                    onClick={() => {
-                      const subgoalText = prompt('Enter subgoal:');
-                      if (subgoalText) addSubgoalLocal(goal.id, subgoalText);
-                    }}
-                    className="mt-2 text-xs text-blue-400 hover:text-blue-300 transition-colors"
-                  >
-                    + Add subtask
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Subgoals list */}
-            {goal.subgoals && goal.subgoals.length > 0 ? (
-              <div className="space-y-2">
-                {goal.subgoals.map((subgoal) => (
-                  <div key={subgoal.id} className="flex items-center space-x-2 group/subgoal">
-                    <button
-                      onClick={() => toggleSubgoal(period, goal.id, subgoal.id)}
-                      className={`flex-shrink-0 w-4 h-4 rounded-full border transition-colors ${subgoal.completed ? 'bg-emerald-500 border-emerald-500' : 'border-dark-500'}`}
-                    >
-                      {subgoal.completed && <Check className="w-3 h-3 text-white m-auto" />}
-                    </button>
-                    <p className={`text-sm flex-1 ${subgoal.completed ? 'text-dark-400 line-through' : 'text-white'}`}>
-                      {subgoal.text}
-                    </p>
-                    <button
-                      onClick={() => deleteSubgoal(period, goal.id, subgoal.id)}
-                      className="p-1 text-red-400 hover:bg-red-400/20 rounded-md transition-colors opacity-0 group-hover/subgoal:opacity-100"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-dark-400">No subgoals yet</p>
-            )}
-
-            {/* Add subgoal input */}
-            {addingSubgoalId === goal.id ? (
-              <div className="flex items-center space-x-2 mt-2">
-                <input
-                  type="text"
-                  value={newSubgoal}
-                  onChange={(e) => setNewSubgoal(e.target.value)}
-                  onKeyDown={(e) => handleSubgoalKeyDown(e, goal.id)}
-                  placeholder="Add a subgoal..."
-                  className="flex-1 bg-transparent text-sm text-white placeholder-dark-400 focus:outline-none border-b border-dark-600 py-1"
-                  autoFocus
-                />
-                <div className="flex space-x-1">
+                ) : (
                   <button
-                    onClick={() => handleAddSubgoal(goal.id)}
-                    className="p-1 text-emerald-400 hover:bg-emerald-400/20 rounded-md transition-colors"
+                    onClick={() => setAddingSubgoalId(goal.id)}
+                    className="flex items-center text-sm text-blue-400 hover:text-blue-300 mt-2"
                   >
-                    <Check className="w-3 h-3" />
+                    <Plus className="w-3 h-3 mr-1" />
+                    <span>Add subtask</span>
                   </button>
-                  <button
-                    onClick={() => {
-                      setNewSubgoal('');
-                      setAddingSubgoalId(null);
-                    }}
-                    className="p-1 text-red-400 hover:bg-red-400/20 rounded-md transition-colors"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
+                )}
               </div>
-            ) : (
+              
               <button
-                onClick={() => setAddingSubgoalId(goal.id)}
-                className="flex items-center text-sm text-blue-400 hover:text-blue-300 mt-2"
+                onClick={() => deleteGoal(period, goal.id)}
+                className="p-1 text-red-400 hover:bg-red-400/20 rounded-md transition-colors opacity-0 group-hover:opacity-100"
               >
-                <Plus className="w-3 h-3 mr-1" />
-                <span>Add subgoal</span>
+                <X className="w-4 h-4" />
               </button>
-            )}
+            </div>
           </motion.div>
         ))}
         
@@ -346,15 +315,3 @@ const TodoList = ({ period, title }) => {
 };
 
 export default TodoList;
-
-// In the TodoList component, ensure the toggleSubgoal, addSubgoal, and deleteSubgoal functions are used for all goal types
-
-// When rendering goals, make sure to include subgoals for all periods:
-const renderGoal = (goal, index) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [newSubgoal, setNewSubgoal] = useState("");
-  const hasSubgoals = goal.subgoals && goal.subgoals.length > 0;
-  
-  // Rest of the implementation
-};
